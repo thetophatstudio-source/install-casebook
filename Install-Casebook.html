@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare a GitHub download link with the files in a release. Try a broken example or check your own filenames in your browser.">
+<meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Install Casebook • Offline download checker</title>
 <style>
@@ -96,16 +98,35 @@ aside{gap:12px}.casehead svg{width:48px;height:42px}
 #replay .work a{font-size:14px;margin-top:auto}
 @media(max-width:900px){.status{display:none}}
 @media(max-width:660px){header .wrap{align-items:stretch;flex-direction:column;padding:12px 0;gap:10px}nav button{padding:8px 4px;flex:1;font-size:13px}}
+.import{flex-wrap:wrap;row-gap:4px}
+#custom .work{gap:13px}
+#custom .hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#custom .hero .soft{background:white}
+#custom aside{gap:15px}
+#custom .request{margin:0}
+#custom aside .action{background:var(--yellow);color:var(--ink);text-align:left}
+#custom aside .action:hover{background:#ffe29b}
+#custom aside .action:focus-visible{outline-color:white}
+#custom aside #verdict:focus{outline:none}
+#custom aside[data-state=match] .eyebrow,#custom aside[data-state=match] code{color:#93ebbe}
+#custom aside[data-state=mismatch] code{color:#ffc5a4}
+#custom .request code{display:block;overflow-wrap:anywhere}
+#custom #hint{border-top:1px solid #506170;padding-top:13px;margin-top:3px;font-size:14px}
+.links{display:flex;align-items:center;flex-wrap:wrap;gap:12px 26px;padding:16px 0 4px;margin-top:20px;border-top:1px solid var(--line);font-size:14px}
+.links a{font-weight:650;text-underline-offset:3px}
+.links .version{margin-left:auto;color:var(--muted)}
+@media(max-width:800px){#custom .hero{margin-bottom:14px}input[type=text],textarea{font-size:16px}.links .version{margin-left:0}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <div class="brand"><svg width="39" height="39" viewBox="0 0 42 42" aria-hidden="true"><g stroke="#162839" stroke-width="2.4" stroke-linejoin="round"><path d="M3 7h14l4 5h17v23H3z" fill="#ffcd57"/><path d="M10 15h22v14H10z" fill="white"/><path d="M3 35l3-16h34l-3 16z" fill="#ffda79"/><path d="M16 27l4 3 6-7" fill="none"/></g></svg> Install Casebook</div>
-<nav aria-label="Mode"><button id="playTab" aria-pressed="true">Play</button><button id="replayTab" aria-pressed="false">Real releases</button><button id="checkTab" aria-pressed="false">Check my link</button></nav>
-<span class="status">Runs offline</span>
+<nav aria-label="Mode"><button id="checkTab" aria-pressed="true">Check my link</button><button id="replayTab" aria-pressed="false">Real releases</button><button id="playTab" aria-pressed="false">Play</button></nav>
+<span class="status">Runs locally</span>
 </div></header>
 <main class="wrap">
-<section id="play">
+<noscript>Enable JavaScript to compare filenames, or use the command-line checker on GitHub.</noscript>
+<section id="play" hidden>
 <div class="row hero"><div><h1>Fix the download.</h1><p class="intro">Three real GitHub mix-ups, recreated with fictional files.<br>Find the right filename for each broken link.</p></div>
 <div class="counter" id="counter" aria-label="Select a case"></div></div>
 <div class="board">
@@ -149,23 +170,25 @@ aside{gap:12px}.casehead svg{width:48px;height:42px}
 </div>
 <div class="foot"><span>Offline comparison using historical filenames. Current links are never visited.</span><button class="text" id="otherReplay">See the Fizzy CLI case →</button></div>
 </section>
-<section id="custom" hidden>
-<div class="hero"><h1>Check a download link.</h1><p class="intro">Compare one GitHub “latest” link with the files you plan to publish.</p></div>
+<section id="custom">
+<div class="hero"><div><h1>Check a download link.</h1><p class="intro">See if a GitHub “latest” link matches the files in your next release.</p></div><button class="soft" id="start">Check my own link →</button></div>
 <div class="board">
 <div class="work">
-<label>Download URL<input type="text" autocomplete="off" id="url" placeholder="https://github.com/owner/repo/releases/latest/download/app.zip" spellcheck="false"></label>
-<label>Repository that produced the files<input type="text" id="repo" autocomplete="off" placeholder="owner/repo" spellcheck="false"></label>
-<label>Release filenames, one per line<textarea id="files" rows="4" spellcheck="false" placeholder="app.zip"></textarea></label>
+<label>Download URL<textarea autocomplete="off" id="url" autocapitalize="off" rows="2" style="min-height:0" placeholder="https://github.com/owner/repo/releases/latest/download/app.zip" spellcheck="false"></textarea></label>
+<label>Repository that produced the files<input type="text" id="repo" autocapitalize="off" autocomplete="off" placeholder="owner/repo" spellcheck="false"></label>
+<label>Release filenames, one per line<textarea id="files" rows="3" autocapitalize="off" spellcheck="false" placeholder="app.zip"></textarea></label>
 <div class="import"><button id="choose" class="text">Choose local files</button><input id="picker" type="file" multiple hidden><span>Only the names are used. Nothing is uploaded.</span></div>
 <label class="confirm"><input type="checkbox" id="complete">I have listed all files for this repository’s planned latest release.</label>
 <div class="row"><button id="run" class="action">Check filename</button><button id="load" class="text">Load sample</button><button id="reset" class="soft">Clear</button></div>
 </div>
-<aside aria-live="polite"><span class="eyebrow">Check result</span><h2 id="verdict"></h2><p id="reason"></p>
+<aside id="result" aria-live="polite"><span class="eyebrow" id="caption">Check result</span><h2 id="verdict" tabindex="-1"></h2><p id="reason"></p>
 <div class="request" id="namePanel" hidden><small>Requested filename</small><code id="filename"></code></div>
+<p id="hint" hidden></p><button class="action" id="repair" hidden>Fix this example →</button>
 </aside>
 </div>
 <div class="foot">Only filenames are compared. This tool never visits your URL, runs installers or checks for malware.</div>
 </section>
+<footer class="links"><a href="https://github.com/thetophatstudio-source/install-casebook" rel="noreferrer" target="_blank">View source</a><a href="https://github.com/thetophatstudio-source/install-casebook#github-action" rel="noreferrer" target="_blank">Use in GitHub Actions</a><a href="https://github.com/thetophatstudio-source/install-casebook/issues/new?template=download.md" rel="noreferrer" target="_blank">Suggest a case</a><a href="https://github.com/thetophatstudio-source/install-casebook/issues/new?template=feedback.md" rel="noreferrer" target="_blank">Give feedback</a><span class="version">v0.2.0-beta · MIT</span></footer>
 </main>
 <script>
 'use strict';
@@ -210,7 +233,7 @@ function check(input) {
 if (typeof module !== 'undefined' && module.exports) module.exports = check;
 
 const pairs = [{"id":"locale","title":"A language code has an extra region","source":"https://github.com/tealdeer-rs/tealdeer/issues/459","example":{"input":{"repo":"example/atlas","link":"https://github.com/example/atlas/releases/latest/download/atlas.en_US.zip","files":["atlas.en.zip","atlas.fr.zip","atlas.zh.zip"],"complete":true},"expected":"mismatch"},"control":{"input":{"repo":"example/atlas","link":"https://github.com/example/atlas/releases/latest/download/atlas.en.zip","files":["atlas.en.zip","atlas.fr.zip","atlas.zh.zip"],"complete":true},"expected":"match"}},{"id":"platform","title":"The package name includes an extra platform","source":"https://github.com/basecamp/fizzy-cli/issues/103","example":{"input":{"repo":"example/desk","link":"https://github.com/example/desk/releases/latest/download/desk_3.0.3_linux_amd64.deb","files":["desk_3.0.3_amd64.deb","desk_3.0.3_arm64.deb","desk-linux-amd64"],"complete":true},"expected":"mismatch"},"control":{"input":{"repo":"example/desk","link":"https://github.com/example/desk/releases/latest/download/desk_3.0.3_amd64.deb","files":["desk_3.0.3_amd64.deb","desk_3.0.3_arm64.deb","desk-linux-amd64"],"complete":true},"expected":"fragile"}},{"id":"older-version","title":"A file from an earlier release","source":"https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/issues/1619","example":{"input":{"repo":"example/bloom","link":"https://github.com/example/bloom/releases/latest/download/bloom-0.1.0.tgz","files":["bloom-0.1.2.tgz","bloom-0.1.2.tgz.sha256","notes.txt"],"complete":true},"expected":"mismatch"},"control":{"input":{"repo":"example/bloom","link":"https://github.com/example/bloom/releases/latest/download/bloom-0.1.2.tgz","files":["bloom-0.1.2.tgz","bloom-0.1.2.tgz.sha256","notes.txt"],"complete":true},"expected":"fragile"}},{"id":"tag","title":"A tag has a different inventory","source":"https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/issues/1619","example":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/download/v1.2.3/widget-v1.2.3.zip","files":["widget-v1.2.3.zip"],"complete":true},"expected":"unknown"},"control":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/widget-v1.2.3.zip","files":["widget-v1.2.3.zip"],"complete":true},"expected":"fragile"}},{"id":"template","title":"The CPU variable has no value","source":null,"example":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/widget-%24%7BARCH%7D.zip","files":["widget-arm64.zip"],"complete":true},"expected":"unknown"},"control":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/widget-arm64.zip","files":["widget-arm64.zip"],"complete":true},"expected":"match"}},{"id":"partial","title":"An incomplete list cannot prove a mismatch","source":null,"example":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/widget.zip","files":["notes.txt"],"complete":false},"expected":"unknown"},"control":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/widget.zip","files":["widget.zip","notes.txt"],"complete":true},"expected":"match"}},{"id":"different-repository","title":"An unrelated project has a different file list","source":null,"example":{"input":{"repo":"example/other","link":"https://github.com/example/widget/releases/latest/download/widget.zip","files":["other.zip"],"complete":true},"expected":"unknown"},"control":{"input":{"repo":"Example/Widget","link":"https://github.com/example/widget/releases/latest/download/widget.zip","files":["widget.zip"],"complete":true},"expected":"match"}},{"id":"letter-case","title":"Only the filename changes case","source":null,"example":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/Widget.zip","files":["widget.zip"],"complete":true},"expected":"mismatch"},"control":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/widget.zip","files":["widget.zip"],"complete":true},"expected":"match"}},{"id":"encoding","title":"Decode only the path component","source":null,"example":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/tool-x.txt?raw=1#file","files":["tool+x.txt"],"complete":true},"expected":"mismatch"},"control":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/tool%2Bx.txt?raw=1#file","files":["tool+x.txt"],"complete":true},"expected":"match"}},{"id":"separator","title":"An encoded slash cannot be a plain filename","source":null,"example":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/folder%2Fwidget.zip","files":["widget.zip"],"complete":true},"expected":"unknown"},"control":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/widget.zip","files":["widget.zip"],"complete":true},"expected":"match"}},{"id":"version-hint","title":"An exact match that looks versioned","source":null,"example":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/widget-v1.2.3.zip","files":["widget-v1.2.3.zip"],"complete":true},"expected":"fragile"},"control":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/widget.zip","files":["widget.zip"],"complete":true},"expected":"match"}},{"id":"archive","title":"A ZIP archive and a tarball use different filenames","source":null,"example":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/tool.tar.gz","files":["tool.zip"],"complete":true},"expected":"mismatch"},"control":{"input":{"repo":"example/widget","link":"https://github.com/example/widget/releases/latest/download/tool.zip","files":["tool.zip"],"complete":true},"expected":"match"}}];
-const replays = [{"repo":"neovim/neovim","source":"https://github.com/neovim/neovim/issues/32232","scope":"All filenames listed in the release checksums","links":["https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz","https://github.com/neovim/neovim/releases/latest/download/nvim-linux64.tar.gz"],"versions":[{"tag":"v0.10.3","source":"https://github.com/neovim/neovim/releases/tag/v0.10.3","files":["nvim-linux64.tar.gz","nvim.appimage","nvim.appimage.zsync","nvim-macos-x86_64.tar.gz","nvim-macos-arm64.tar.gz","nvim-win64.zip","nvim-win64.msi"],"verdicts":["mismatch","match"]},{"tag":"v0.10.4","source":"https://github.com/neovim/neovim/releases/tag/v0.10.4","files":["nvim-linux-arm64.appimage","nvim-linux-arm64.appimage.zsync","nvim-linux-arm64.tar.gz","nvim-linux-x86_64.appimage","nvim-linux-x86_64.appimage.zsync","nvim-linux-x86_64.tar.gz","nvim-macos-arm64.tar.gz","nvim-macos-x86_64.tar.gz","nvim-win64.msi","nvim-win64.zip"],"verdicts":["match","mismatch"]}]},{"repo":"basecamp/fizzy-cli","source":"https://github.com/basecamp/fizzy-cli/issues/103","scope":"All nine filenames reported in the issue correction","links":["https://github.com/basecamp/fizzy-cli/releases/latest/download/fizzy-cli_3.0.3_linux_amd64.deb","https://github.com/basecamp/fizzy-cli/releases/latest/download/fizzy-cli_3.0.3_amd64.deb"],"versions":[{"tag":"v3.0.3","source":"https://github.com/basecamp/fizzy-cli/issues/103","files":["fizzy-cli_3.0.3_amd64.deb","fizzy-cli_3.0.3_arm64.deb","fizzy-cli-3.0.3-1.x86_64.rpm","fizzy-cli-3.0.3-1.aarch64.rpm","fizzy-linux-amd64","fizzy-linux-arm64","fizzy-darwin-amd64","fizzy-darwin-arm64","fizzy-windows-amd64.exe"],"verdicts":["mismatch","fragile"]}]}];
+const replays = [{"repo":"neovim/neovim","source":"https://github.com/neovim/neovim/issues/32232","scope":"All filenames listed in the release checksums","links":["https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz","https://github.com/neovim/neovim/releases/latest/download/nvim-linux64.tar.gz"],"versions":[{"tag":"v0.10.3","source":"https://github.com/neovim/neovim/releases/tag/v0.10.3","files":["nvim-linux64.tar.gz","nvim.appimage","nvim.appimage.zsync","nvim-macos-x86_64.tar.gz","nvim-macos-arm64.tar.gz","nvim-win64.zip","nvim-win64.msi"],"verdicts":["mismatch","match"]},{"tag":"v0.10.4","source":"https://github.com/neovim/neovim/releases/tag/v0.10.4","files":["nvim-linux-arm64.appimage","nvim-linux-arm64.appimage.zsync","nvim-linux-arm64.tar.gz","nvim-linux-x86_64.appimage","nvim-linux-x86_64.appimage.zsync","nvim-linux-x86_64.tar.gz","nvim-macos-arm64.tar.gz","nvim-macos-x86_64.tar.gz","nvim-win64.msi","nvim-win64.zip"],"verdicts":["match","mismatch"]}]},{"repo":"basecamp/fizzy-cli","source":"https://github.com/basecamp/fizzy-cli/issues/103","scope":"All nine filenames reported in the issue correction","links":["https://github.com/basecamp/fizzy-cli/releases/latest/download/fizzy-cli_3.0.3_linux_amd64.deb","https://github.com/basecamp/fizzy-cli/releases/latest/download/fizzy-cli_3.0.3_amd64.deb"],"versions":[{"tag":"v3.0.3","source":"https://github.com/basecamp/fizzy-cli/issues/103","files":["fizzy-cli_3.0.3_amd64.deb","fizzy-cli_3.0.3_arm64.deb","fizzy-cli-3.0.3-1.x86_64.rpm","fizzy-cli-3.0.3-1.aarch64.rpm","fizzy-linux-amd64","fizzy-linux-arm64","fizzy-darwin-amd64","fizzy-darwin-arm64","fizzy-windows-amd64.exe"],"verdicts":["mismatch","fragile"]}]},{"repo":"hiddify/hiddify-app","source":"https://github.com/hiddify/hiddify-app/issues/2580","scope":"Uploaded release filenames, excluding generated source archives","links":["https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Linux-x64.AppImage","https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Linux-x64-AppImage.AppImage"],"versions":[{"tag":"v5.5.5","source":"https://github.com/hiddify/hiddify-app/releases/tag/v5.5.5","files":["Hiddify-Android-arm64.apk","Hiddify-Android-arm7.apk","Hiddify-Android-universal.apk","Hiddify-Android-x86_64.apk","Hiddify-Debian-x64.deb","Hiddify-Linux-x64-AppImage.AppImage","Hiddify-Linux-x64-AppImage.tar.gz","Hiddify-MacOS-AppStore.dmg","Hiddify-MacOS-AppStore.pkg","Hiddify-MacOS-Installer.pkg","Hiddify-MacOS.dmg","Hiddify-Windows-Portable-x64.zip","Hiddify-Windows-Setup-x64.Msix","Hiddify-Windows-Setup-x64.exe","Hiddify-iOS.ipa"],"verdicts":["mismatch","match"]},{"tag":"v5.9.15","source":"https://github.com/hiddify/hiddify-app/releases/tag/v5.9.15","files":["Hiddify-Android-arm64.apk","Hiddify-Android-arm7.apk","Hiddify-Android-universal.apk","Hiddify-Android-x86_64.apk","Hiddify-Debian-arm64.deb","Hiddify-Debian-x64.deb","Hiddify-Linux-arm64.AppImage","Hiddify-Linux-arm64.AppImage.tar.gz","Hiddify-Linux-x64.AppImage","Hiddify-Linux-x64.AppImage.tar.gz","Hiddify-MacOS-Installer.pkg","Hiddify-MacOS.dmg","Hiddify-Windows-Portable-x64.zip","Hiddify-Windows-Setup-x64.Msix","Hiddify-Windows-Setup-x64.exe","Hiddify-iOS.ipa","Hiddify-rpm-arm64.rpm","Hiddify-rpm-x64.rpm","install.sh"],"verdicts":["match","mismatch"]}]}];
 const lessons = [
   {id:'locale', title:'The missing translation', clue:'The updater needs the English docs. The publisher uses a two-letter language code for each archive.', order:[1,0,2],
    why:['','That archive is in French. Look for the English code, en.','That archive is in Chinese. Look for the English code, en.'],tip:'Dropping the region from en_US points to the English archive.'},
@@ -232,14 +255,15 @@ function mode(section) {
 let replayIndex=0;
 function showRelease(index) {
   const sample=replays[replayIndex], release=sample.versions[index];
-  el('replayTitle').textContent=replayIndex?'Fizzy CLI for Linux':'Neovim for Linux';
-  el('replayStory').textContent=replayIndex?
+  el('replayTitle').textContent=['Neovim','Fizzy CLI','Hiddify'][replayIndex]+' for Linux';
+  el('replayStory').textContent=replayIndex===2?
+    'The docs used a shorter AppImage filename while the old release was still marked latest. Compare the two versions.':replayIndex?
     'A proposed fix included an extra word in the Debian filename. Compare it with the corrected name from the same report.':
     'The installation guide used a new filename while the previous release was still current. Switch releases to see which name fits.';
   el('report').href=sample.source;
   el('evidence').href=release.source;
   el('releaseId').textContent=release.tag+'  /  '+release.files.length+' files compared';
-  el('otherReplay').textContent=replayIndex?'See the Neovim case →':'See the Fizzy CLI case →';
+  el('otherReplay').textContent='See the '+['Fizzy CLI','Hiddify','Neovim'][replayIndex]+' case →';
   el('versions').replaceChildren();
   sample.versions.forEach((r,i)=>{
     const b=document.createElement('button');
@@ -256,7 +280,8 @@ function showRelease(index) {
     el(key+'Verdict').textContent={match:'Listed',fragile:'Listed, but versioned',mismatch:'Missing from this list',unknown:'Unknown'}[verdict];
     el(key+'Name').textContent=name;
   });
-  el('replayNote').textContent=replayIndex?
+  el('replayNote').textContent=replayIndex===2?
+    'These lists cover uploaded release files. GitHub’s automatic source archives are excluded.':replayIndex?
     'The corrected name appears in the nine files reported on GitHub. The version in the filename could change again.':
     'This compares all the filenames in the release’s checksum list. Other uploads are outside this test.';
 }
@@ -309,7 +334,17 @@ function draw() {
   if (fixed) message(solved.size===3?'All three solved!':(result.verdict==='fragile'?'Correct for this release':'Correct filename'),lesson.tip);
   else el('feedback').textContent='Choose a filename to see why it fits.';
 }
+let sampleCase=null;
+function markMode(){
+  el('caption').textContent=sampleCase?'Practice example':'Check result';
+  el('start').hidden=!sampleCase;
+  el('repair').hidden=true;
+  el('hint').hidden=true;
+}
 function idle() {
+  sampleCase=null;
+  markMode();
+  el('result').dataset.state='idle';
   el('verdict').textContent='Ready to compare';
   el('reason').textContent='Use the exact filenames, including extensions. If the list is incomplete or the link points to a specific tag, the result will be unknown.';
   el('namePanel').hidden=true;
@@ -318,11 +353,20 @@ function run(){
   const result=check({link:el('url').value.trim(),repo:el('repo').value.trim(),
     files:el('files').value.split(/\r?\n/).filter(s=>s.length),complete:el('complete').checked});
   el('verdict').textContent={match:'Filename matches',fragile:'Matches, but may change',mismatch:'Filename missing',unknown:'Unknown'}[result.verdict];
+  markMode();
+  el('result').dataset.state=result.verdict;
   el('reason').textContent=result.reason;
   el('namePanel').hidden=!result.name;
   el('filename').textContent=result.name||'';
+  if(sampleCase){
+    const correct=check(sampleCase.control.input).name;
+    el('repair').hidden=result.verdict!=='mismatch';
+    el('hint').hidden=false;
+    el('hint').textContent=result.verdict==='mismatch' ? 'Try '+correct+' instead. The button below only edits this practice link.' : 'The example now matches. Choose “Check my own link” to try your release.';
+  }
 }
 function fill(input){
+  sampleCase=currentPair();
   el('url').value=input.link;
   el('repo').value=input.repo;
   el('files').value=input.files.join('\n');
@@ -331,7 +375,7 @@ function fill(input){
 }
 el('playTab').onclick=()=>mode('play');
 el('replayTab').onclick=()=>mode('replay');
-el('otherReplay').onclick=()=>{replayIndex=1-replayIndex;showRelease(0)};
+el('otherReplay').onclick=()=>{replayIndex=(replayIndex+1)%replays.length;showRelease(0)};
 el('checkTab').onclick=()=>mode('custom');
 el('try').onclick=()=>{mode('custom');fill(currentPair().example.input)};
 el('next').onclick=()=>{
@@ -340,8 +384,10 @@ el('next').onclick=()=>{
   draw();el('choices').firstElementChild.focus();
 };
 el('reset').onclick=()=>{for(const id of ['url','repo','files']) el(id).value='';el('complete').checked=false;idle()};
-el('load').onclick=()=>fill(currentPair().example.input);
-el('run').onclick=run;
+el('start').onclick=()=>{el('reset').onclick();el('url').focus()};
+el('repair').onclick=()=>{if(sampleCase){fill(sampleCase.control.input);el('verdict').focus()}};
+el('load').onclick=()=>{fill(currentPair().example.input);el('verdict').focus()};
+el('run').onclick=()=>{run();el('verdict').focus()};
 el('choose').onclick=()=>el('picker').click();
 el('picker').addEventListener('change',()=>{
   const names=Array.from(el('picker').files, file => file.name);
@@ -358,10 +404,10 @@ el('picker').addEventListener('change',()=>{
   el('reason').textContent=names.length+' selected. Confirm that the list is complete and the published names will stay the same.';
 });
 for(const id of ['url','repo','files','complete']) el(id).addEventListener('input',()=>{
-  if(id==='files'||id==='repo') el('complete').checked=false;
+  if(id==='files'||id==='repo'||(id==='url'&&sampleCase)) el('complete').checked=false;
   idle();
 });
-draw();idle();showRelease(0);
+draw();showRelease(0);mode('custom');fill(currentPair().example.input);
 </script>
 </body>
 </html>

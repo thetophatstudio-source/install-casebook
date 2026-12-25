@@ -1,0 +1,30 @@
+name: Install Casebook
+description: Compare a GitHub latest-download link with a planned release's filenames offline.
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  link:
+    description: One literal HTTPS GitHub releases/latest/download URL.
+    required: true
+  repo:
+    description: Owner/repository that produced the files. Defaults to the current repository.
+    required: false
+  directory:
+    description: Flat release directory relative to the workspace. Supply either directory or files.
+    required: false
+  files:
+    description: Final filenames, one per line. Supply either files or directory.
+    required: false
+  complete:
+    description: Set to true only when the inventory includes every final filename.
+    default: 'false'
+  fail-on-unknown:
+    description: Fail the step if the checker cannot reach a verdict.
+    default: 'false'
+outputs:
+  verdict:
+    description: One of match, mismatch, fragile or unknown.
+runs:
+  using: node24
+  main: action.js

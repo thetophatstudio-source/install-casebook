@@ -76,5 +76,70 @@
         ]
       }
     ]
+  },
+  {
+    "repo": "hiddify/hiddify-app",
+    "source": "https://github.com/hiddify/hiddify-app/issues/2580",
+    "scope": "Uploaded release filenames, excluding generated source archives",
+    "links": [
+      "https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Linux-x64.AppImage",
+      "https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Linux-x64-AppImage.AppImage"
+    ],
+    "versions": [
+      {
+        "tag": "v5.5.5",
+        "source": "https://github.com/hiddify/hiddify-app/releases/tag/v5.5.5",
+        "files": [
+          "Hiddify-Android-arm64.apk",
+          "Hiddify-Android-arm7.apk",
+          "Hiddify-Android-universal.apk",
+          "Hiddify-Android-x86_64.apk",
+          "Hiddify-Debian-x64.deb",
+          "Hiddify-Linux-x64-AppImage.AppImage",
+          "Hiddify-Linux-x64-AppImage.tar.gz",
+          "Hiddify-MacOS-AppStore.dmg",
+          "Hiddify-MacOS-AppStore.pkg",
+          "Hiddify-MacOS-Installer.pkg",
+          "Hiddify-MacOS.dmg",
+          "Hiddify-Windows-Portable-x64.zip",
+          "Hiddify-Windows-Setup-x64.Msix",
+          "Hiddify-Windows-Setup-x64.exe",
+          "Hiddify-iOS.ipa"
+        ],
+        "verdicts": [
+          "mismatch",
+          "match"
+        ]
+      },
+      {
+        "tag": "v5.9.15",
+        "source": "https://github.com/hiddify/hiddify-app/releases/tag/v5.9.15",
+        "files": [
+          "Hiddify-Android-arm64.apk",
+          "Hiddify-Android-arm7.apk",
+          "Hiddify-Android-universal.apk",
+          "Hiddify-Android-x86_64.apk",
+          "Hiddify-Debian-arm64.deb",
+          "Hiddify-Debian-x64.deb",
+          "Hiddify-Linux-arm64.AppImage",
+          "Hiddify-Linux-arm64.AppImage.tar.gz",
+          "Hiddify-Linux-x64.AppImage",
+          "Hiddify-Linux-x64.AppImage.tar.gz",
+          "Hiddify-MacOS-Installer.pkg",
+          "Hiddify-MacOS.dmg",
+          "Hiddify-Windows-Portable-x64.zip",
+          "Hiddify-Windows-Setup-x64.Msix",
+          "Hiddify-Windows-Setup-x64.exe",
+          "Hiddify-iOS.ipa",
+          "Hiddify-rpm-arm64.rpm",
+          "Hiddify-rpm-x64.rpm",
+          "install.sh"
+        ],
+        "verdicts": [
+          "match",
+          "mismatch"
+        ]
+      }
+    ]
   }
 ]
