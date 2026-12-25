@@ -1,0 +1,10 @@
+{
+  "repo": "example/atlas",
+  "link": "https://github.com/example/atlas/releases/latest/download/atlas.en_US.zip",
+  "files": [
+    "atlas.en.zip",
+    "atlas.fr.zip",
+    "atlas.zh.zip"
+  ],
+  "complete": true
+}

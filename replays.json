@@ -1,0 +1,80 @@
+[
+  {
+    "repo": "neovim/neovim",
+    "source": "https://github.com/neovim/neovim/issues/32232",
+    "scope": "All filenames listed in the release checksums",
+    "links": [
+      "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz",
+      "https://github.com/neovim/neovim/releases/latest/download/nvim-linux64.tar.gz"
+    ],
+    "versions": [
+      {
+        "tag": "v0.10.3",
+        "source": "https://github.com/neovim/neovim/releases/tag/v0.10.3",
+        "files": [
+          "nvim-linux64.tar.gz",
+          "nvim.appimage",
+          "nvim.appimage.zsync",
+          "nvim-macos-x86_64.tar.gz",
+          "nvim-macos-arm64.tar.gz",
+          "nvim-win64.zip",
+          "nvim-win64.msi"
+        ],
+        "verdicts": [
+          "mismatch",
+          "match"
+        ]
+      },
+      {
+        "tag": "v0.10.4",
+        "source": "https://github.com/neovim/neovim/releases/tag/v0.10.4",
+        "files": [
+          "nvim-linux-arm64.appimage",
+          "nvim-linux-arm64.appimage.zsync",
+          "nvim-linux-arm64.tar.gz",
+          "nvim-linux-x86_64.appimage",
+          "nvim-linux-x86_64.appimage.zsync",
+          "nvim-linux-x86_64.tar.gz",
+          "nvim-macos-arm64.tar.gz",
+          "nvim-macos-x86_64.tar.gz",
+          "nvim-win64.msi",
+          "nvim-win64.zip"
+        ],
+        "verdicts": [
+          "match",
+          "mismatch"
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "basecamp/fizzy-cli",
+    "source": "https://github.com/basecamp/fizzy-cli/issues/103",
+    "scope": "All nine filenames reported in the issue correction",
+    "links": [
+      "https://github.com/basecamp/fizzy-cli/releases/latest/download/fizzy-cli_3.0.3_linux_amd64.deb",
+      "https://github.com/basecamp/fizzy-cli/releases/latest/download/fizzy-cli_3.0.3_amd64.deb"
+    ],
+    "versions": [
+      {
+        "tag": "v3.0.3",
+        "source": "https://github.com/basecamp/fizzy-cli/issues/103",
+        "files": [
+          "fizzy-cli_3.0.3_amd64.deb",
+          "fizzy-cli_3.0.3_arm64.deb",
+          "fizzy-cli-3.0.3-1.x86_64.rpm",
+          "fizzy-cli-3.0.3-1.aarch64.rpm",
+          "fizzy-linux-amd64",
+          "fizzy-linux-arm64",
+          "fizzy-darwin-amd64",
+          "fizzy-darwin-arm64",
+          "fizzy-windows-amd64.exe"
+        ],
+        "verdicts": [
+          "mismatch",
+          "fragile"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Install Casebook • Offline download checker</title>
+<style>
+:root{--ink:#162839;--paper:#faf9f4;--green:#056956;--mint:#d9f4de;--yellow:#ffcd57;--muted:#50616d;--line:#d2d9d9;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Segoe UI',system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);background:white}
+.wrap{width:min(1010px,92%);margin:auto}
+header .wrap,nav,.row,.brand,.status,.choices button,.casehead,.foot{display:flex;align-items:center}
+header .wrap,.row,.casehead,.foot{justify-content:space-between}
+header .wrap{min-height:78px;gap:16px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.8px;gap:10px}
+.status{font-size:13px;font-weight:650;gap:8px;color:var(--green)}
+.status:before{content:'';width:8px;height:8px;background:#178565;border-radius:50%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;font-weight:650;border:0;transition:background .15s,color .15s}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #117bad;outline-offset:4px}
+nav{border-radius:12px;padding:4px;background:#edf1ef}
+nav button{padding:8px 17px;border-radius:9px;font-size:14px}
+nav button[aria-pressed=true]{color:white;background:var(--ink)}
+main.wrap{padding:clamp(24px,5vh,56px) 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.048em;line-height:1.1}
+.intro{margin-top:12px;color:var(--muted);font-size:17px;max-width:690px}
+.hero{margin-bottom:30px}
+.counter{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.counter button{border:1px solid #abb8bd;font:700 15px var(--mono);min-width:42px;height:42px;border-radius:50%}
+.counter button[aria-pressed=true]{background:var(--yellow);border-color:var(--ink);box-shadow:0 2px var(--ink)}
+.counter button.done{color:#074f3c;background:var(--mint);border-color:var(--green)}
+.board{display:grid;grid-template-columns:46% 54%;background:white;border:1px solid #bfcace;border-radius:22px;overflow:hidden;box-shadow:0 6px 0 #e8e9e3}
+aside,.work{padding:clamp(24px,3.4vw,38px);min-width:0}
+aside{background:var(--ink);color:white;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.eyebrow{font:700 12px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:#61717f}
+aside .eyebrow{color:var(--yellow)}
+.casehead{width:100%;margin-bottom:3px}
+h2{font-size:24px;line-height:1.23;letter-spacing:-.6px}
+aside h2{font-size:30px}
+aside p{color:#d8e4ee;font-size:16px}
+.request{width:100%;background:#0d1b29;border:1px solid #3a4c5d;border-radius:10px;padding:16px 17px;margin:8px 0 0;line-height:1.55}
+.request small{display:block;color:#afc0ce;margin-bottom:6px}
+code,.choices button,textarea,input[type=text]{font:15px/1.45 var(--mono);overflow-wrap:anywhere}
+.request code{color:#ffb8a0;font-size:16px;font-weight:bold}
+.request.fixed code{color:#a9f3c7}
+a{color:var(--green)}
+aside a{color:white;text-decoration-color:#91a9b8;text-underline-offset:4px;font-size:14px;margin-top:auto}
+.work{display:flex;flex-direction:column;gap:16px}
+.choices{display:grid;gap:10px}
+.choices button{border:1.5px solid #bdc8ca;border-radius:10px;padding:14px;gap:12px;text-align:left;justify-content:flex-start;width:100%;min-width:0;font-weight:bold}
+.choices button:before{content:attr(data-key);font:700 13px/28px var(--mono);min-width:28px;background:#ebf0f1;border-radius:6px;text-align:center}
+.choices button:hover:not(:disabled),.soft:hover{background:#f4f7f4;border-color:var(--green)}
+.choices .good{border-color:var(--green);background:var(--mint)}
+.choices .wrong{background:#fff1e9;border-color:#b1502a}
+.choices button:disabled{cursor:default;opacity:1}
+.feedback{font-size:15px;color:var(--muted);min-height:44px;overflow-wrap:anywhere}
+.feedback strong{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.action,.soft{border-radius:9px;padding:11px 16px;font-size:15px}
+.action{background:var(--green);color:white}
+.action:hover{background:#084d41}
+.soft{border:1px solid var(--line)}
+.foot{font-size:14px;color:var(--muted);margin-top:24px;gap:12px}
+.text{color:var(--green);padding:4px 0;text-decoration:underline;text-underline-offset:4px}
+label{display:block;font-size:14px;font-weight:650}
+input[type=text],textarea{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #a7b8bd;border-radius:7px;background:#fff}
+textarea{resize:vertical;min-height:85px}
+.confirm{display:flex;align-items:flex-start;gap:8px;font-weight:500}
+input[type=checkbox]{height:18px;width:18px;flex-shrink:0;accent-color:var(--green)}
+#custom .board{grid-template-columns:57% 43%}
+#custom aside{gap:20px}
+#custom .request code{color:white}
+[hidden]{display:none!important}
+@media(max-width:800px){
+.status{display:none}.board,#custom .board{grid-template-columns:100%}
+aside{gap:12px}.casehead svg{width:48px;height:42px}
+.hero,.foot{align-items:flex-start;flex-direction:column;gap:16px}
+.hero{margin-bottom:20px}
+.choices button{font-size:14px}
+}
+@media(max-width:570px){header .wrap{flex-direction:column;align-items:stretch;padding:15px 0;gap:12px}nav button{flex:1;padding:8px 4px}.brand{font-size:19px}.brand svg{width:31px;height:31px}aside,.work{padding:20px}.intro{font-size:16px}.counter button{height:38px;min-width:38px}}
+#custom .row,.replay-buttons{display:flex;flex-wrap:wrap;gap:10px}
+.import{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.import .text{flex-shrink:0;font-size:14px}
+.replay-buttons button{font:600 15px var(--mono);border:1px solid #728991;color:white;padding:9px 14px;border-radius:8px}
+.replay-buttons button[aria-pressed=true]{color:var(--ink);border-color:var(--yellow);background:var(--yellow)}
+.verdict-block{border:1px solid var(--line);padding:13px 15px;border-radius:10px}
+.verdict-block strong{display:block;font-size:14px;margin-bottom:4px;color:var(--green)}
+.verdict-block[data-state=mismatch] strong{color:#a3381c}
+.verdict-block[data-state=fragile] strong{color:#845200}
+.verdict-block code{font-weight:bold}
+#replayNote{color:var(--muted);font-size:15px}
+#replay aside{gap:18px}
+#replay .work a{font-size:14px;margin-top:auto}
+@media(max-width:900px){.status{display:none}}
+@media(max-width:660px){header .wrap{align-items:stretch;flex-direction:column;padding:12px 0;gap:10px}nav button{padding:8px 4px;flex:1;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="39" height="39" viewBox="0 0 42 42" aria-hidden="true"><g stroke="#162839" stroke-width="2.4" stroke-linejoin="round"><path d="M3 7h14l4 5h17v23H3z" fill="#ffcd57"/><path d="M10 15h22v14H10z" fill="white"/><path d="M3 35l3-16h34l-3 16z" fill="#ffda79"/><path d="M16 27l4 3 6-7" fill="none"/></g></svg> Install Casebook</div>
+<nav aria-label="Mode"><button id="playTab" aria-pressed="true">Play</button><button id="replayTab" aria-pressed="false">Real releases</button><button id="checkTab" aria-pressed="false">Check my link</button></nav>
+<span class="status">Runs offline</span>
+</div></header>
+<main class="wrap">
+<section id="play">
+<div class="row hero"><div><h1>Fix the download.</h1><p class="intro">Three real GitHub mix-ups, recreated with fictional files.<br>Find the right filename for each broken link.</p></div>
+<div class="counter" id="counter" aria-label="Select a case"></div></div>
+<div class="board">
+<aside>
+<div class="casehead"><span id="number" class="eyebrow"></span>
+<svg width="82" height="70" viewBox="0 0 94 82" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+<path d="M15 21h26l6 7h36v43H15z" fill="#ca882a" stroke="#0e1e2c"/>
+<g transform="rotate(-9 45 36)"><path d="M28 8h30l12 12v40H28z" fill="#f9f8ee" stroke="#0e1e2c"/><path d="M58 8v12h12M37 28h21M37 36h13" fill="none" stroke="#315061"/></g>
+<path d="M16 72L7 39h74l7 33z" fill="#ffcd57" stroke="#0e1e2c"/>
+<circle cx="38" cy="56" r="2.8" fill="#162839"/><circle cx="56" cy="56" r="2.8" fill="#162839"/><path d="M43 60q4 4 8 0" stroke="#162839" stroke-width="2" fill="none"/>
+<path d="M82 6v11M76 12h12M8 12v6M5 15h6" stroke="#ffdc88"/></g></svg>
+</div>
+<h2 id="title"></h2><p id="clue"></p>
+<div class="request" id="request"><small id="requestLabel"></small><code id="requested"></code></div>
+<a id="source" target="_blank" rel="noopener noreferrer">Read the original GitHub issue ↗</a>
+</aside>
+<div class="work"><span class="eyebrow">Release files</span><h2>Which file should the link use?</h2>
+<div class="choices" id="choices"></div>
+<div class="feedback" role="status" id="feedback"></div>
+<button class="action" id="next" hidden>Next case →</button>
+</div>
+</div>
+<div class="foot"><span id="progress"></span><button class="text" id="try">Open this example in the checker →</button></div>
+</section>
+<section id="replay" hidden>
+<div class="hero"><h1>Two names, one download.</h1><p class="intro">See how the same link can work for one release and fail for the next.</p></div>
+<div class="board">
+<aside>
+<span class="eyebrow">Historical example</span>
+<h2 id="replayTitle"></h2><p id="replayStory"></p>
+<div class="replay-buttons" id="versions" aria-label="Select a release"></div>
+<a id="report" target="_blank" rel="noopener noreferrer">Read the GitHub issue ↗</a>
+</aside>
+<div class="work" aria-live="polite">
+<span class="eyebrow" id="releaseId"></span>
+<div class="verdict-block" id="leftBlock"><strong id="leftVerdict"></strong><code id="leftName"></code></div>
+<div class="verdict-block" id="rightBlock"><strong id="rightVerdict"></strong><code id="rightName"></code></div>
+<p id="replayNote"></p>
+<a id="evidence" target="_blank" rel="noopener noreferrer">See the published list ↗</a>
+</div>
+</div>
+<div class="foot"><span>Offline comparison using historical filenames. Current links are never visited.</span><button class="text" id="otherReplay">See the Fizzy CLI case →</button></div>
+</section>
+<section id="custom" hidden>
+<div class="hero"><h1>Check a download link.</h1><p class="intro">Compare one GitHub “latest” link with the files you plan to publish.</p></div>
+<div class="board">
+<div class="work">
+<label>Download URL<input type="text" autocomplete="off" id="url" placeholder="https://github.com/owner/repo/releases/latest/download/app.zip" spellcheck="false"></label>
+<label>Repository that produced the files<input type="text" id="repo" autocomplete="off" placeholder="owner/repo" spellcheck="false"></label>
+<label>Release filenames, one per line<textarea id="files" rows="4" spellcheck="false" placeholder="app.zip"></textarea></label>
+<div class="import"><button id="choose" class="text">Choose local files</button><input id="picker" type="file" multiple hidden><span>Only the names are used. Nothing is uploaded.</span></div>
+<label class="confirm"><input type="checkbox" id="complete">I have listed all files for this repository’s planned latest release.</label>
+<div class="row"><button id="run" class="action">Check filename</button><button id="load" class="text">Load sample</button><button id="reset" class="soft">Clear</button></div>
+</div>
+<aside aria-live="polite"><span class="eyebrow">Check result</span><h2 id="verdict"></h2><p id="reason"></p>
+<div class="request" id="namePanel" hidden><small>Requested filename</small><code id="filename"></code></div>
+</aside>
+</div>
+<div class="foot">Only filenames are compared. This tool never visits your URL, runs installers or checks for malware.</div>
+</section>
+</main>
+<script>
+/*CHECKER*/
+const pairs = /*PAIRS*/;
+const replays = /*REPLAYS*/;
+const lessons = [
+  {id:'locale', title:'The missing translation', clue:'The updater needs the English docs. The publisher uses a two-letter language code for each archive.', order:[1,0,2],
+   why:['','That archive is in French. Look for the English code, en.','That archive is in Chinese. Look for the English code, en.'],tip:'Dropping the region from en_US points to the English archive.'},
+  {id:'platform',title:'One word too many',clue:'A Linux user needs a Debian package ending in .deb for an AMD64 computer. Watch the processor name.',order:[2,1,0],
+   why:['','That package is built for ARM64 processors. Look for amd64.','This is a standalone program. The user needs a .deb package.'],tip:'The published package leaves out linux. Its version number could change in the next release.'},
+  {id:'older-version',title:'Yesterday’s release',clue:'The plugin updated to 0.1.2. Find the new .tgz archive. The checksum and notes are separate files.',order:[0,2,1],
+   why:['','The .sha256 file helps verify the archive. It does not contain the plugin.','Release notes describe the changes. The plugin is in the .tgz file.'],tip:'This version matches the list. A stable filename would let the same link work across future releases.'}
+];
+const el = id => document.getElementById(id);
+const solved = new Set();
+let current = 0;
+const currentPair = () => pairs.find(p => p.id === lessons[current].id);
+function mode(section) {
+  for (const [id,tab] of [['play','playTab'],['custom','checkTab'],['replay','replayTab']]) {
+    el(id).hidden = id !== section;
+    el(tab).setAttribute('aria-pressed',String(id===section));
+  }
+}
+let replayIndex=0;
+function showRelease(index) {
+  const sample=replays[replayIndex], release=sample.versions[index];
+  el('replayTitle').textContent=replayIndex?'Fizzy CLI for Linux':'Neovim for Linux';
+  el('replayStory').textContent=replayIndex?
+    'A proposed fix included an extra word in the Debian filename. Compare it with the corrected name from the same report.':
+    'The installation guide used a new filename while the previous release was still current. Switch releases to see which name fits.';
+  el('report').href=sample.source;
+  el('evidence').href=release.source;
+  el('releaseId').textContent=release.tag+'  /  '+release.files.length+' files compared';
+  el('otherReplay').textContent=replayIndex?'See the Neovim case →':'See the Fizzy CLI case →';
+  el('versions').replaceChildren();
+  sample.versions.forEach((r,i)=>{
+    const b=document.createElement('button');
+    b.textContent=r.tag;
+    b.setAttribute('aria-pressed',String(i===index));
+    b.onclick=()=>{showRelease(i);el('versions').children[i].focus()};
+    el('versions').append(b);
+  });
+  el('versions').hidden=sample.versions.length<2;
+  sample.links.forEach((link,i)=>{
+    const {name,verdict}=check({link,repo:sample.repo,files:release.files,complete:true});
+    const key=i?'right':'left';
+    el(key+'Block').dataset.state=verdict;
+    el(key+'Verdict').textContent={match:'Listed',fragile:'Listed, but versioned',mismatch:'Missing from this list',unknown:'Unknown'}[verdict];
+    el(key+'Name').textContent=name;
+  });
+  el('replayNote').textContent=replayIndex?
+    'The corrected name appears in the nine files reported on GitHub. The version in the filename could change again.':
+    'This compares all the filenames in the release’s checksum list. Other uploads are outside this test.';
+}
+function message(title,detail) {
+  const strong=document.createElement('strong');
+  strong.textContent=title;
+  el('feedback').replaceChildren(strong,document.createTextNode(detail));
+}
+function draw() {
+  const lesson=lessons[current], pair=currentPair(), fixed=solved.has(current);
+  const record=fixed ? pair.control : pair.example;
+  const result=check(record.input);
+  el('number').textContent='Case 0'+(current+1)+' / 03';
+  el('source').href=pair.source;
+  el('title').textContent=lesson.title;
+  el('clue').textContent=lesson.clue;
+  el('request').classList.toggle('fixed',fixed);
+  el('requestLabel').textContent=fixed ? 'Corrected filename' : 'Filename missing from this release';
+  el('requested').textContent=result.name;
+  el('counter').replaceChildren();
+  lessons.forEach((item,i) => {
+    const btn=document.createElement('button');
+    btn.textContent=solved.has(i) ? '✓' : '0'+(i+1);
+    btn.classList.toggle('done',solved.has(i));
+    btn.setAttribute('aria-label','Case '+(i+1)+', '+item.title+(solved.has(i)?', solved':''));
+    btn.setAttribute('aria-pressed',String(i===current));
+    btn.onclick=()=>{current=i; draw();el('counter').children[i].focus()};
+    el('counter').append(btn);
+  });
+  el('choices').replaceChildren();
+  lesson.order.forEach((fileIndex,i) => {
+    const name=record.input.files[fileIndex];
+    const btn=document.createElement('button');
+    btn.textContent=name;
+    btn.dataset.key='ABC'[i];
+    btn.disabled=fixed;
+    const correct=name===check(pair.control.input).name;
+    if(fixed && correct) {btn.className='good';btn.dataset.key='✓'}
+    btn.onclick=()=>{
+      if(correct) {solved.add(current);draw();el('next').focus();return}
+      for(const b of el('choices').children) b.classList.remove('wrong');
+      btn.classList.add('wrong');
+      message('Try another file',lesson.why[fileIndex]);
+    };
+    el('choices').append(btn);
+  });
+  el('progress').textContent=solved.size+' of 3 cases solved';
+  el('next').hidden=!fixed;
+  el('next').textContent=solved.size===3?'Play again':'Next case →';
+  if (fixed) message(solved.size===3?'All three solved!':(result.verdict==='fragile'?'Correct for this release':'Correct filename'),lesson.tip);
+  else el('feedback').textContent='Choose a filename to see why it fits.';
+}
+function idle() {
+  el('verdict').textContent='Ready to compare';
+  el('reason').textContent='Use the exact filenames, including extensions. If the list is incomplete or the link points to a specific tag, the result will be unknown.';
+  el('namePanel').hidden=true;
+}
+function run(){
+  const result=check({link:el('url').value.trim(),repo:el('repo').value.trim(),
+    files:el('files').value.split(/\r?\n/).filter(s=>s.length),complete:el('complete').checked});
+  el('verdict').textContent={match:'Filename matches',fragile:'Matches, but may change',mismatch:'Filename missing',unknown:'Unknown'}[result.verdict];
+  el('reason').textContent=result.reason;
+  el('namePanel').hidden=!result.name;
+  el('filename').textContent=result.name||'';
+}
+function fill(input){
+  el('url').value=input.link;
+  el('repo').value=input.repo;
+  el('files').value=input.files.join('\n');
+  el('complete').checked=input.complete;
+  run();
+}
+el('playTab').onclick=()=>mode('play');
+el('replayTab').onclick=()=>mode('replay');
+el('otherReplay').onclick=()=>{replayIndex=1-replayIndex;showRelease(0)};
+el('checkTab').onclick=()=>mode('custom');
+el('try').onclick=()=>{mode('custom');fill(currentPair().example.input)};
+el('next').onclick=()=>{
+  if(solved.size===lessons.length) solved.clear();
+  current=lessons.findIndex((_,i)=>!solved.has(i));
+  draw();el('choices').firstElementChild.focus();
+};
+el('reset').onclick=()=>{for(const id of ['url','repo','files']) el(id).value='';el('complete').checked=false;idle()};
+el('load').onclick=()=>fill(currentPair().example.input);
+el('run').onclick=run;
+el('choose').onclick=()=>el('picker').click();
+el('picker').addEventListener('change',()=>{
+  const names=Array.from(el('picker').files, file => file.name);
+  el('picker').value='';
+  if(!names.length) return;
+  el('complete').checked=false;
+  idle();
+  if(names.some(s=>/[\r\n]/.test(s))) {
+    el('files').value='';
+    el('reason').textContent='A filename includes a line break. Use a list of plain filenames instead.';
+    return;
+  }
+  el('files').value=names.join('\n');
+  el('reason').textContent=names.length+' selected. Confirm that the list is complete and the published names will stay the same.';
+});
+for(const id of ['url','repo','files','complete']) el(id).addEventListener('input',()=>{
+  if(id==='files'||id==='repo') el('complete').checked=false;
+  idle();
+});
+draw();idle();showRelease(0);
+</script>
+</body>
+</html>

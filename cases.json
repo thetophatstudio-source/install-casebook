@@ -1,0 +1,339 @@
+[
+  {
+    "id": "locale",
+    "title": "A language code has an extra region",
+    "source": "https://github.com/tealdeer-rs/tealdeer/issues/459",
+    "example": {
+      "input": {
+        "repo": "example/atlas",
+        "link": "https://github.com/example/atlas/releases/latest/download/atlas.en_US.zip",
+        "files": [
+          "atlas.en.zip",
+          "atlas.fr.zip",
+          "atlas.zh.zip"
+        ],
+        "complete": true
+      },
+      "expected": "mismatch"
+    },
+    "control": {
+      "input": {
+        "repo": "example/atlas",
+        "link": "https://github.com/example/atlas/releases/latest/download/atlas.en.zip",
+        "files": [
+          "atlas.en.zip",
+          "atlas.fr.zip",
+          "atlas.zh.zip"
+        ],
+        "complete": true
+      },
+      "expected": "match"
+    }
+  },
+  {
+    "id": "platform",
+    "title": "The package name includes an extra platform",
+    "source": "https://github.com/basecamp/fizzy-cli/issues/103",
+    "example": {
+      "input": {
+        "repo": "example/desk",
+        "link": "https://github.com/example/desk/releases/latest/download/desk_3.0.3_linux_amd64.deb",
+        "files": [
+          "desk_3.0.3_amd64.deb",
+          "desk_3.0.3_arm64.deb",
+          "desk-linux-amd64"
+        ],
+        "complete": true
+      },
+      "expected": "mismatch"
+    },
+    "control": {
+      "input": {
+        "repo": "example/desk",
+        "link": "https://github.com/example/desk/releases/latest/download/desk_3.0.3_amd64.deb",
+        "files": [
+          "desk_3.0.3_amd64.deb",
+          "desk_3.0.3_arm64.deb",
+          "desk-linux-amd64"
+        ],
+        "complete": true
+      },
+      "expected": "fragile"
+    }
+  },
+  {
+    "id": "older-version",
+    "title": "A file from an earlier release",
+    "source": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/issues/1619",
+    "example": {
+      "input": {
+        "repo": "example/bloom",
+        "link": "https://github.com/example/bloom/releases/latest/download/bloom-0.1.0.tgz",
+        "files": [
+          "bloom-0.1.2.tgz",
+          "bloom-0.1.2.tgz.sha256",
+          "notes.txt"
+        ],
+        "complete": true
+      },
+      "expected": "mismatch"
+    },
+    "control": {
+      "input": {
+        "repo": "example/bloom",
+        "link": "https://github.com/example/bloom/releases/latest/download/bloom-0.1.2.tgz",
+        "files": [
+          "bloom-0.1.2.tgz",
+          "bloom-0.1.2.tgz.sha256",
+          "notes.txt"
+        ],
+        "complete": true
+      },
+      "expected": "fragile"
+    }
+  },
+  {
+    "id": "tag",
+    "title": "A tag has a different inventory",
+    "source": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/issues/1619",
+    "example": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/download/v1.2.3/widget-v1.2.3.zip",
+        "files": [
+          "widget-v1.2.3.zip"
+        ],
+        "complete": true
+      },
+      "expected": "unknown"
+    },
+    "control": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget-v1.2.3.zip",
+        "files": [
+          "widget-v1.2.3.zip"
+        ],
+        "complete": true
+      },
+      "expected": "fragile"
+    }
+  },
+  {
+    "id": "template",
+    "title": "The CPU variable has no value",
+    "source": null,
+    "example": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget-%24%7BARCH%7D.zip",
+        "files": [
+          "widget-arm64.zip"
+        ],
+        "complete": true
+      },
+      "expected": "unknown"
+    },
+    "control": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget-arm64.zip",
+        "files": [
+          "widget-arm64.zip"
+        ],
+        "complete": true
+      },
+      "expected": "match"
+    }
+  },
+  {
+    "id": "partial",
+    "title": "An incomplete list cannot prove a mismatch",
+    "source": null,
+    "example": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget.zip",
+        "files": [
+          "notes.txt"
+        ],
+        "complete": false
+      },
+      "expected": "unknown"
+    },
+    "control": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget.zip",
+        "files": [
+          "widget.zip",
+          "notes.txt"
+        ],
+        "complete": true
+      },
+      "expected": "match"
+    }
+  },
+  {
+    "id": "different-repository",
+    "title": "An unrelated project has a different file list",
+    "source": null,
+    "example": {
+      "input": {
+        "repo": "example/other",
+        "link": "https://github.com/example/widget/releases/latest/download/widget.zip",
+        "files": [
+          "other.zip"
+        ],
+        "complete": true
+      },
+      "expected": "unknown"
+    },
+    "control": {
+      "input": {
+        "repo": "Example/Widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget.zip",
+        "files": [
+          "widget.zip"
+        ],
+        "complete": true
+      },
+      "expected": "match"
+    }
+  },
+  {
+    "id": "letter-case",
+    "title": "Only the filename changes case",
+    "source": null,
+    "example": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/Widget.zip",
+        "files": [
+          "widget.zip"
+        ],
+        "complete": true
+      },
+      "expected": "mismatch"
+    },
+    "control": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget.zip",
+        "files": [
+          "widget.zip"
+        ],
+        "complete": true
+      },
+      "expected": "match"
+    }
+  },
+  {
+    "id": "encoding",
+    "title": "Decode only the path component",
+    "source": null,
+    "example": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/tool-x.txt?raw=1#file",
+        "files": [
+          "tool+x.txt"
+        ],
+        "complete": true
+      },
+      "expected": "mismatch"
+    },
+    "control": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/tool%2Bx.txt?raw=1#file",
+        "files": [
+          "tool+x.txt"
+        ],
+        "complete": true
+      },
+      "expected": "match"
+    }
+  },
+  {
+    "id": "separator",
+    "title": "An encoded slash cannot be a plain filename",
+    "source": null,
+    "example": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/folder%2Fwidget.zip",
+        "files": [
+          "widget.zip"
+        ],
+        "complete": true
+      },
+      "expected": "unknown"
+    },
+    "control": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget.zip",
+        "files": [
+          "widget.zip"
+        ],
+        "complete": true
+      },
+      "expected": "match"
+    }
+  },
+  {
+    "id": "version-hint",
+    "title": "An exact match that looks versioned",
+    "source": null,
+    "example": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget-v1.2.3.zip",
+        "files": [
+          "widget-v1.2.3.zip"
+        ],
+        "complete": true
+      },
+      "expected": "fragile"
+    },
+    "control": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/widget.zip",
+        "files": [
+          "widget.zip"
+        ],
+        "complete": true
+      },
+      "expected": "match"
+    }
+  },
+  {
+    "id": "archive",
+    "title": "A ZIP archive and a tarball use different filenames",
+    "source": null,
+    "example": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/tool.tar.gz",
+        "files": [
+          "tool.zip"
+        ],
+        "complete": true
+      },
+      "expected": "mismatch"
+    },
+    "control": {
+      "input": {
+        "repo": "example/widget",
+        "link": "https://github.com/example/widget/releases/latest/download/tool.zip",
+        "files": [
+          "tool.zip"
+        ],
+        "complete": true
+      },
+      "expected": "match"
+    }
+  }
+]
