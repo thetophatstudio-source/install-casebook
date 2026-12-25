@@ -1,0 +1,42 @@
+name: Check Install Casebook
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the checker and both interfaces
+        run: |
+          node test.js
+          node test-action.js
+          node build.js
+          git diff --exit-code -- Install-Casebook.html docs/index.html
+      - name: Stage two planned release files
+        run: |
+          mkdir stage
+          cp Install-Casebook.html stage/
+          git archive --format=zip --prefix=install-casebook/ -o stage/Install-Casebook.zip HEAD
+      - name: Check the planned download name
+        id: preflight
+        uses: ./
+        with:
+          link: https://github.com/${{ github.repository }}/releases/latest/download/Install-Casebook.html
+          directory: stage
+          complete: 'true'
+          fail-on-unknown: 'true'
+      - name: Verify the Action output
+        if: steps.preflight.outputs.verdict != 'match'
+        run: exit 1
